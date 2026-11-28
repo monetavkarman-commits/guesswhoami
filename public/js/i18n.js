@@ -770,4 +770,8 @@ const EN = {
   'Поп': 'Pop', 'Рок': 'Rock', 'Метал': 'Metal', 'Панк': 'Punk', 'Альтернатива': 'Alternative', 'Хип-хоп': 'Hip-hop', 'R&B и соул': 'R&B & soul', 'Регги': 'Reggae',
   'Латино': 'Latin', 'Кантри': 'Country', 'Блюз': 'Blues', 'Джаз': 'Jazz', 'Фолк': 'Folk', 'Шансон': 'Chanson', 'Классика': 'Classical', 'Электроника': 'Electronic',
   'Чехословакия': 'Czechoslovakia', 'Сан-Марино': 'San Marino', 'Мальта': 'Malta', 'Гаити': 'Haiti', 'Суринам': 'Suriname', 'Мозамбик': 'Mozambique', 'Сент-Винсент и Гренадины': 'Saint Vincent and the Grenadines',
+  'Все музыканты': 'All musicians', 'Топ-100 за последние 3 года': 'Top 100 of the last 3 years', 'Выборка музыкантов': 'Musician pool',
+  'Регион': 'Region', 'Северная Америка': 'North America', 'Латинская Америка': 'Latin America',
+  'Год рождения / основания': 'Born / formed', 'До 1960': 'Before 1960', '1995 и позже': '1995 and later',
+  'Рок, метал, панк': 'Rock, metal, punk', 'Поп и электроника': 'Pop and electronic', 'Хип-хоп и R&B': 'Hip-hop and R&B', 'Джаз, блюз, кантри, фолк, классика': 'Jazz, blues, country, folk, classical',
 };
