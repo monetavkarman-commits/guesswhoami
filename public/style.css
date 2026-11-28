@@ -717,9 +717,9 @@ select option, select optgroup { background-color: var(--panel); color: var(--te
 .who-table { overflow: visible; container-type: inline-size; --colw: calc(100cqi / (var(--cols, 5) + 1.5)); }
 .who-row, .who-row.items { min-width: 0; grid-template-columns: minmax(0, 1.5fr) repeat(var(--cols, 5), minmax(0, 1fr)); }
 .who-row > * { min-width: 0; }
-.who-row.head div { font-size: clamp(9px, var(--colw) * .115, 12px); letter-spacing: .3px; overflow-wrap: break-word; hyphens: auto; line-height: 1.25; }
-.who-cell { font-size: clamp(10.5px, var(--colw) * .13, 13px); padding: 8px 3px; line-height: 1.2; overflow-wrap: break-word; hyphens: auto; }
-.who-name { font-size: clamp(11px, var(--colw) * .14, 15px); overflow-wrap: break-word; hyphens: auto; line-height: 1.2; padding: 0 4px; gap: 6px; }
+.who-row.head div { font-size: clamp(9px, var(--colw) * .115, 12px); letter-spacing: .3px; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
+.who-cell { font-size: clamp(10.5px, var(--colw) * .13, 13px); padding: 8px 3px; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.who-name { font-size: clamp(11px, var(--colw) * .14, 15px); overflow-wrap: anywhere; hyphens: auto; line-height: 1.2; padding: 0 4px; gap: 6px; }
 .who-cell .arrow { flex: none; }
 .who-table.compact .who-row.head { display: none; }
 .who-table.compact .who-row { grid-template-columns: repeat(var(--ccols, 4), minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
