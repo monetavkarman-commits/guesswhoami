@@ -138,7 +138,7 @@ for (const [q, c] of Object.entries(raw.cand)) {
   const status = group ? (end ? `${year(start)}–${year(end)}` : `с ${year(start)}`) : end ? `${year(start)}–${year(end)}` : `${year(start)} г. р.`;
   items.push({
     id: q, name: en, sub: [cn.ru, group ? 'группа' : null, status, ru && ru !== en ? ru : null].filter(Boolean).join(' · '),
-    alias: ru && ru !== en ? [ru] : [], kind: group ? 'Группа' : 'Исполнитель',
+    alias: ru && ru !== en ? [ru] : [], kind: group ? 'Группа' : 'Соло-артист',
     cc: iso(cq), country: cn.ru, region: cn.region || null, last: al.last, albums: al.count, age, ...(end ? { dead: 1 } : {}),
     genre: g[0], gfam: g[1], fame: c.n, url: `https://www.wikidata.org/wiki/${q}`,
     ...(d.P18?.[0] && commonsPath(d.P18[0]) ? { img: commonsPath(d.P18[0]) } : {}),
@@ -151,13 +151,14 @@ const top = items.slice(0, TOP).map((x) => (byName.get(x.name) > 1 ? { ...x, nam
 
 const data = {
   modeTitle: 'Угадай музыканта', nameTitle: 'Музыкант', placeholder: 'Имя исполнителя или группы…',
-  intro: 'Угадайте исполнителя или группу по году последнего альбома, числу студийных альбомов, стране, возрасту (у ушедших — на момент смерти, у групп — сколько лет с основания) и жанру. Зелёный — совпало, жёлтый — близко (±2 года, ±2 альбома, ±3 года возраста, тот же регион мира, похожий жанр), стрелка — больше или меньше.',
+  intro: 'Угадайте исполнителя или группу по году последнего альбома, числу студийных альбомов, стране, возрасту (у ушедших — на момент смерти, у групп — сколько лет с основания), типу (соло-артист или группа) и жанру. Зелёный — совпало, жёлтый — близко (±2 года, ±2 альбома, ±3 года возраста, тот же регион мира, похожий жанр), стрелка — больше или меньше.',
   source: `Wikidata (CC0), ${today}`, pool: 'top', topCount: 300, imgWm: true,
   columns: [
     { key: 'last', title: 'Последний альбом', type: 'num', near: 2 },
     { key: 'albums', title: 'Альбомов', type: 'num', near: 2 },
     { key: 'country', title: 'Страна', type: 'cat', nearKey: 'region', flag: 'cc' },
     { key: 'age', title: 'Возраст', type: 'num', near: 3 },
+    { key: 'kind', title: 'Тип', type: 'cat' },
     { key: 'genre', title: 'Жанр', type: 'cat', nearKey: 'gfam' },
   ],
   items: top,
