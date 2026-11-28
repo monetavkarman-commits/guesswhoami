@@ -244,6 +244,19 @@ export function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
+// Guess tables (who-table) never scroll sideways. While every column gets at least ~62px they keep the
+// wide layout (columns shrink, text wraps); below that each guess becomes a compact card: the name on top,
+// the cells wrapped into balanced lines, each with its own small caption (data-label).
+const fitRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => es.forEach((e) => layoutTable(e.target))) : null;
+function layoutTable(t) {
+  const w = t.clientWidth; if (!w) return;
+  const cols = +t.style.getPropertyValue('--cols') || 5;
+  const compact = w / (cols + 1.5) < 62;
+  t.classList.toggle('compact', compact);
+  if (compact) { const per = Math.max(2, Math.floor((w + 6) / 78)); const lines = Math.ceil(cols / per); t.style.setProperty('--ccols', Math.ceil(cols / lines)); }
+}
+export function fitTable(t) { if (fitRO) fitRO.observe(t); else addEventListener('resize', () => layoutTable(t)); layoutTable(t); }
+
 // A small picture (item icon, player photo, club logo). A broken or blocked image removes itself, so the text stays alone.
 export function pic(src, cls = 'pic') {
   if (!src) return null;

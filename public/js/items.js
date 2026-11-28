@@ -3,7 +3,7 @@
 // 'shared' (how many entries of the list the guess shares with the answer, e.g. films two actors made together; any is yellow).
 // A column with `flag` shows the flag of that field (a country code) before the value.
 import { tr } from './i18n.js';
-import { rng, pick, h, store, share, pic, imgSrc, fold, flag } from './core.js';
+import { rng, pick, h, store, share, pic, imgSrc, fold, flag, fitTable } from './core.js';
 import { recordResult, resultCard } from './stats.js';
 
 const MAX = 7;
@@ -68,6 +68,8 @@ export async function mount(root, gameData, { seed, daily, label, day, onFinish,
   const table = h('div', { class: 'who-table' });
   const footer = h('div', { class: 'mode-footer' });
   root.append(h('p', { class: 'mode-intro' }, tr(data.intro), ' ', tr('{0} попыток.', [MAX])), h('div', { class: 'who-search' }, h('div', { class: 'search' }, input, list)), table, footer);
+  table.style.setProperty('--cols', data.columns.length);
+  fitTable(table);
 
   let items = []; let active = 0;
   const renderList = () => {
@@ -109,7 +111,7 @@ export async function mount(root, gameData, { seed, daily, label, day, onFinish,
         data.columns.map((c) => {
           const { res, arrow } = cmp(c, g, target);
           const val = c.type === 'shared' ? (g.id === target.id ? '✓' : String(sharedCount(c, g, target))) : show(c, g[c.key]);
-          return h('div', { class: 'who-cell ' + res }, c.flag && g[c.flag] ? flag(g[c.flag]) : null, c.type === 'shared' && g.id !== target.id ? sharedPic(c, g, target) : null, val, arrow ? h('span', { class: 'arrow' }, arrow) : null);
+          return h('div', { class: 'who-cell ' + res, 'data-label': tr(c.title) }, c.flag && g[c.flag] ? flag(g[c.flag]) : null, c.type === 'shared' && g.id !== target.id ? sharedPic(c, g, target) : null, val, arrow ? h('span', { class: 'arrow' }, arrow) : null);
         })));
     });
     footer.innerHTML = '';
