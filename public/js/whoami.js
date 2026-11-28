@@ -1,7 +1,7 @@
 // "Кто я?" — Wordle-style: guess the hidden player; each guess shows per-attribute hints.
 // Own twist: after 4 misses you can open a clue card (a former team, then the real-name initials).
 import { tr } from './i18n.js';
-import { countryName, rng, pick, h, flag, store, share, playerSearch, playerLink, roleText, toast, photo, logo, teamText } from './core.js';
+import { countryName, rng, pick, h, flag, store, share, playerSearch, playerLink, roleText, toast, photo, logo, teamText, fitTable } from './core.js';
 import { recordResult, resultCard } from './stats.js';
 
 // 1000 for a first-try guess, -100 per extra guess, -150 per opened clue, at least 100 for any win
@@ -55,6 +55,7 @@ export function mount(root, data, { seed, daily, label, day, filter = () => true
   const clueBox = h('div', { class: 'clues' });
   const footer = h('div', { class: 'mode-footer' });
   root.append(intro, searchWrap, clueBox, table, footer);
+  fitTable(table);
   if (data.cfg.teamNote) root.append(h('p', { class: 'muted small' }, data.cfg.teamNote));
 
   const save = () => saveKey && store.set(saveKey, state);
@@ -89,7 +90,7 @@ export function mount(root, data, { seed, daily, label, day, filter = () => true
       table.append(h('div', { class: 'who-row' }, h('div', { class: 'who-name ' + (gi === target.idx ? 'hit' : '') }, photo(g), g.id),
         cols.map((c) => {
           const res = c.cmp(g, target); const arrow = c.arrow ? c.arrow(g, target) : '';
-          return h('div', { class: 'who-cell ' + res }, c.view(g), arrow ? h('span', { class: 'arrow' }, arrow) : null);
+          return h('div', { class: 'who-cell ' + res, 'data-label': c.title }, c.view(g), arrow ? h('span', { class: 'arrow' }, arrow) : null);
         })));
     });
 

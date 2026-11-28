@@ -712,3 +712,17 @@ select option, select optgroup { background-color: var(--panel); color: var(--te
 .pool-selects { display: flex; gap: 6px; flex-wrap: wrap; }
 .pool-selects .select { max-width: 210px; }
 @media (max-width: 480px) { .pool-selects { width: 100%; } .pool-selects .select { flex: 1 1 0; min-width: 0; max-width: none; } }
+
+/* Guess tables fit their width at any window size: no horizontal scroll (layout switch in fitTable, core.js) */
+.who-table { overflow: visible; container-type: inline-size; --colw: calc(100cqi / (var(--cols, 5) + 1.5)); }
+.who-row, .who-row.items { min-width: 0; grid-template-columns: minmax(0, 1.5fr) repeat(var(--cols, 5), minmax(0, 1fr)); }
+.who-row > * { min-width: 0; }
+.who-row.head div { font-size: clamp(9px, var(--colw) * .115, 12px); letter-spacing: .3px; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
+.who-cell { font-size: clamp(10.5px, var(--colw) * .13, 13px); padding: 8px 3px; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.who-name { font-size: clamp(11px, var(--colw) * .14, 15px); overflow-wrap: anywhere; hyphens: auto; line-height: 1.2; padding: 0 4px; gap: 6px; }
+.who-cell .arrow { flex: none; }
+.who-table.compact .who-row.head { display: none; }
+.who-table.compact .who-row { grid-template-columns: repeat(var(--ccols, 4), minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
+.who-table.compact .who-name { grid-column: 1 / -1; font-size: 14px; padding: 2px 2px 0; }
+.who-table.compact .who-cell { font-size: 12px; min-height: 50px; padding: 5px 3px; row-gap: 2px; }
+.who-table.compact .who-cell::before { content: attr(data-label); flex: 0 0 100%; font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: .3px; opacity: .75; line-height: 1.15; }
