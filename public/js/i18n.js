@@ -769,5 +769,5 @@ const EN = {
   'Последний альбом': 'Latest album', 'Соло-артист': 'Solo artist', 'Группа': 'Band', 'Альбомов': 'Albums', 'Жанр': 'Genre',
   'Поп': 'Pop', 'Рок': 'Rock', 'Метал': 'Metal', 'Панк': 'Punk', 'Альтернатива': 'Alternative', 'Хип-хоп': 'Hip-hop', 'R&B и соул': 'R&B & soul', 'Регги': 'Reggae',
   'Латино': 'Latin', 'Кантри': 'Country', 'Блюз': 'Blues', 'Джаз': 'Jazz', 'Фолк': 'Folk', 'Шансон': 'Chanson', 'Классика': 'Classical', 'Электроника': 'Electronic',
-  'Чехословакия': 'Czechoslovakia', 'Сан-Марино': 'San Marino',
+  'Чехословакия': 'Czechoslovakia', 'Сан-Марино': 'San Marino', 'Мальта': 'Malta', 'Гаити': 'Haiti', 'Суринам': 'Suriname', 'Мозамбик': 'Mozambique', 'Сент-Винсент и Гренадины': 'Saint Vincent and the Grenadines',
 };

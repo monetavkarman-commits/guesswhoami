@@ -140,6 +140,11 @@ export const COUNTRIES = {
   'Jersey': ['JE', 'Джерси', 'EU'],
   'Czechoslovakia': ['CS', 'Чехословакия', 'EU'],
   'San Marino': ['SM', 'Сан-Марино', 'EU'],
+  'Malta': ['MT', 'Мальта', 'EU'],
+  'Haiti': ['HT', 'Гаити', 'AM'],
+  'Suriname': ['SR', 'Суринам', 'AM'],
+  'Mozambique': ['MZ', 'Мозамбик', 'ME'],
+  'Saint Vincent and the Grenadines': ['VC', 'Сент-Винсент и Гренадины', 'AM'],
 };
 
 export const REGIONS = {
