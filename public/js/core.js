@@ -56,7 +56,8 @@ export const GAMES = {
     teamLabel: tr('Фильм'), ev3: tr('50+ фильмов'), ev1: tr('Меньше 25 фильмов'), evHi: 50, evLo: 24, topMin: null, minTeam: [4, 3], eras: {},
   },
   // music (Wikidata): its own section after cinema, only the item-style "Угадай музыканта" for now
-  music: { title: tr('Музыканты'), tab: '🎵 ' + tr('Музыканты'), short: '🎵 ' + tr('Музыка'), section: 'music', itemsOnly: true, eras: {} },
+  // pools: the musician to guess can be narrowed to a country, a region, recent stars, a generation or a genre (see musicPools)
+  music: { title: tr('Музыканты'), tab: '🎵 ' + tr('Музыканты'), short: '🎵 ' + tr('Музыка'), section: 'music', itemsOnly: true, pools: true, eras: {} },
 };
 // section of a game: esports, sports, cinema or music
 export const sectionOf = (g) => g.section || (g.sport ? 'sport' : 'esport');
@@ -84,12 +85,40 @@ export function gameBadge(game, cls = 'gico') {
 // Difficulty / era filters: they narrow who can be the answer, any matching player is still accepted.
 export function filtersFor(game) {
   const cfg = GAMES[game];
+  if (cfg.pools) return musicPools();
   return {
     all: { label: cfg.movie ? tr('Все актёры') : tr('Все игроки'), test: () => true },
     top: { label: cfg.movie ? tr('Только самые известные') : tr('Только звёзды'), test: (p) => (cfg.topMin == null ? p.top : p.events >= cfg.topMin) },
     ...(cfg.activeEra ? { active: { label: tr('Актуальные составы'), era: cfg.activeEra, test: (p) => p.status === 'active' && !!p.team && p.era.includes(cfg.activeEra) } } : {}),
     ...Object.fromEntries(Object.entries(cfg.eras).map(([k, label]) => [k, { label, era: k, test: (p) => p.era.includes(k) }])),
   };
+}
+
+// "Угадай музыканта" pools: they narrow who can be the answer (the best-known `limit` of the matching artists),
+// any artist can still be guessed. `group` puts the option under a heading in the list.
+const MUSIC_COUNTRIES = ['США', 'Великобритания', 'Россия', 'Украина', 'Беларусь', 'Канада', 'Швеция', 'Южная Корея', 'Италия', 'Франция', 'Германия', 'Австралия', 'Ирландия', 'Бразилия', 'Индия', 'Финляндия'];
+function musicPools() {
+  const recent = new Date().getFullYear() - 2;
+  const pools = {
+    all: { label: tr('Все музыканты'), test: () => true },
+    recent: { label: tr('Топ-100 за последние 3 года'), test: (p) => p.last >= recent, limit: 100 },
+    r_na: { group: tr('Регион'), label: tr('Северная Америка'), test: (p) => p.cc === 'US' || p.cc === 'CA' },
+    r_la: { group: tr('Регион'), label: tr('Латинская Америка'), test: (p) => p.region === 'AM' && p.cc !== 'US' && p.cc !== 'CA' },
+    r_eu: { group: tr('Регион'), label: tr('Европа'), test: (p) => p.region === 'EU' },
+    r_cis: { group: tr('Регион'), label: tr('СНГ'), test: (p) => p.region === 'CIS' },
+    r_as: { group: tr('Регион'), label: tr('Азия'), test: (p) => p.region === 'AS' },
+    r_me: { group: tr('Регион'), label: tr('Ближний Восток и Африка'), test: (p) => p.region === 'ME' },
+    r_oc: { group: tr('Регион'), label: tr('Океания'), test: (p) => p.region === 'OC' },
+  };
+  MUSIC_COUNTRIES.forEach((c, i) => { pools['c' + i] = { group: tr('Страна'), label: tr(c), test: (p) => p.country === c }; });
+  // generation: year of birth, or the year a band was formed
+  [[0, 1959, 'До 1960'], [1960, 1979, '1960–1979'], [1980, 1994, '1980–1994'], [1995, 9999, '1995 и позже']].forEach(([a, b, l], i) => {
+    pools['b' + i] = { group: tr('Год рождения / основания'), label: tr(l), test: (p) => p.born >= a && p.born <= b };
+  });
+  [['rock', 'Рок, метал, панк'], ['pop', 'Поп и электроника'], ['urban', 'Хип-хоп и R&B'], ['trad', 'Джаз, блюз, кантри, фолк, классика']].forEach(([k, l]) => {
+    pools['g_' + k] = { group: tr('Жанр'), label: tr(l), test: (p) => p.gfam === k };
+  });
+  return pools;
 }
 
 const cache = {};

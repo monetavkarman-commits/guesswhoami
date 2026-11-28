@@ -167,7 +167,7 @@ for (const q of raw.mus) {
   items.push({
     id: q, name: en, sub: [cn.ru, group ? 'группа' : null, status, ru && ru !== en ? ru : null].filter(Boolean).join(' · '),
     alias: ru && ru !== en ? [ru] : [], kind: group ? 'Группа' : 'Соло-артист',
-    cc: iso(cq), country: cn.ru, region: cn.region || null, last: al.last, albums: al.count, age, ...(end ? { dead: 1 } : {}),
+    cc: iso(cq), country: cn.ru, region: cn.region || null, last: al.last, albums: al.count, age, born: year(start), ...(end ? { dead: 1 } : {}),
     genre: g[0], gfam: g[1], fame, url: `https://www.wikidata.org/wiki/${q}`,
     ...(d.P18?.[0] && commonsPath(d.P18[0]) ? { img: commonsPath(d.P18[0]) } : {}),
   });

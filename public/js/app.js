@@ -158,9 +158,16 @@ function showHelp(mode) {
 
 function filterSelect(game) {
   const cur = currentFilter(game);
-  const sel = h('select', { id: 'difficulty', class: 'select', 'aria-label': tr('Сложность и эра'),
-    onchange: (e) => { store.set(`filter:${game}`, e.target.value); endlessSeed = null; render(); } },
-  Object.entries(filtersFor(game)).map(([k, f]) => h('option', { value: k, selected: k === cur }, f.label)));
+  // options with a `group` go under a heading (music: region, country, generation, genre)
+  const opts = []; const groups = new Map();
+  for (const [k, f] of Object.entries(filtersFor(game))) {
+    const o = h('option', { value: k, selected: k === cur }, f.label);
+    if (!f.group) { opts.push(o); continue; }
+    if (!groups.has(f.group)) { const g = h('optgroup', { label: f.group }); groups.set(f.group, g); opts.push(g); }
+    groups.get(f.group).append(o);
+  }
+  const sel = h('select', { id: 'difficulty', class: 'select', 'aria-label': GAMES[game].pools ? tr('Выборка музыкантов') : tr('Сложность и эра'),
+    onchange: (e) => { store.set(`filter:${game}`, e.target.value); endlessSeed = null; render(); } }, opts);
   return sel;
 }
 
@@ -206,7 +213,7 @@ async function render() {
       h('button', { class: endless ? '' : 'active', onclick: () => nav(game, mode, false) }, tr('Ежедневная №{0}', [num])),
       h('button', { class: endless && !duel ? 'active' : '', onclick: () => nav(game, mode, true) }, tr('Бесконечная')),
       duel ? h('button', { class: 'active' }, '⚔ ', tr('Дуэль')) : ''),
-    h('div', { class: 'bar-right' }, HELP()[mode] ? h('button', { class: 'btn ghost small', type: 'button', 'aria-label': tr('Как играть'), title: tr('Как играть'), onclick: () => showHelp(mode) }, '?') : '', duel || MODES[mode].set || MODES[mode].noFilter ? '' : filterSelect(game),
+    h('div', { class: 'bar-right' }, HELP()[mode] ? h('button', { class: 'btn ghost small', type: 'button', 'aria-label': tr('Как играть'), title: tr('Как играть'), onclick: () => showHelp(mode) }, '?') : '', duel || (MODES[mode].set && !GAMES[game].pools) || MODES[mode].noFilter ? '' : filterSelect(game),
       endless ? h('button', { class: 'btn small', onclick: () => { if (duel) nav(game, mode, true); else { endlessSeed = null; render(); } } }, tr('Новая игра')) : ''));
 
   if (!endless && HELP()[mode] && !store.get('helpSeen:' + mode, false) && store.get('howtoSeen', false)) { store.set('helpSeen:' + mode, true); setTimeout(() => { if (!document.querySelector('.modal-back')) showHelp(mode); }, 700); }
@@ -214,7 +221,7 @@ async function render() {
   try {
     const data = GAMES[game].itemsOnly ? { game, cfg: GAMES[game] } : await loadGame(game);
     sourceNote.textContent = data.players ? tr(GAMES[game].movie ? '{0}. Обновлено {1}. {2} актёров.' : '{0}. Обновлено {1}. {2} игроков.', [tr(data.sourceNote), data.generated, data.players.length]) : '';
-    const fid = GAMES[game].itemsOnly ? 'all' : duel ? (filtersFor(game)[duelFilter] ? duelFilter : 'all') : currentFilter(game);
+    const fid = GAMES[game].itemsOnly && !GAMES[game].pools ? 'all' : duel ? (filtersFor(game)[duelFilter] ? duelFilter : 'all') : currentFilter(game);
     const suffix = fid === 'all' ? '' : `:${fid}`;
     const seed = (endless ? `${game}:${mode}:free:${endlessSeed}` : `${game}:${mode}:${key}`) + suffix;
     const id = endlessSeed;
@@ -228,7 +235,7 @@ async function render() {
     }
     if (MODES[mode].needsMates) await ensureMates(data);
     MODES[mode].mod.mount(root, data, {
-      seed, daily: !endless, day: num, mode, set: MODES[mode].set, label: duel ? '⚔' : endless ? '∞' : tr('№{0}', [num]), filter: filtersFor(game)[fid].test, era: filtersFor(game)[fid].era,
+      seed, daily: !endless, day: num, mode, set: MODES[mode].set, label: duel ? '⚔' : endless ? '∞' : tr('№{0}', [num]), filter: filtersFor(game)[fid].test, limit: filtersFor(game)[fid].limit, era: filtersFor(game)[fid].era,
       // endless and duel games end with a challenge link carrying the same puzzle id
       onFinish: endless && DUELS ? ({ score }) => {
         root.querySelector('.duel')?.remove();

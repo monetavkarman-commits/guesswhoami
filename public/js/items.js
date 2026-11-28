@@ -35,10 +35,13 @@ const show = (col, v) => (Array.isArray(v) ? (v.length ? v.map((x) => tr(x)).joi
 
 export const itemScore = (st) => (st.won ? Math.max(100, 1000 - 125 * (st.guesses.length - 1)) : 0);
 
-export async function mount(root, gameData, { seed, daily, label, day, onFinish, mode = 'items', set = 'items' }) {
+export async function mount(root, gameData, { seed, daily, label, day, onFinish, mode = 'items', set = 'items', filter, limit }) {
   const data = await loadItems(gameData.game, set);
   // optional: only the best-known items can be the answer (all of them can be guessed)
-  const target = pick(rng(seed), data.pool === 'top' ? data.items.slice(0, data.topCount || 100) : data.items);
+  // games with pools (music): the chosen pool narrows the answer to its best-known `limit` (150 by default); "all" keeps topCount
+  const pool = gameData.cfg?.pools && filter ? data.items.filter(filter) : null;
+  const target = pick(rng(seed), pool && pool.length && pool.length !== data.items.length ? pool.slice(0, limit || 150)
+    : data.pool === 'top' ? data.items.slice(0, data.topCount || 100) : data.items);
   const saveKey = daily ? `${mode}:${seed}` : null;
   const state = (saveKey && store.get(saveKey)) || { guesses: [], done: false, won: false };
   const save = () => saveKey && store.set(saveKey, state);
