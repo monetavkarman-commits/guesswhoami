@@ -73,7 +73,7 @@ export function renderHome(root, { GAMES, MODES, nav, num }) {
   root.innerHTML = '';
   if (!store.get('howtoSeen', false)) { store.set('howtoSeen', true); setTimeout(() => { if (!document.querySelector('.modal-back') && /^(#?)$/.test(location.hash)) howTo(); }, 2500); }
   // holographic hub: big play button in the centre, one ring per game; a game opens its mode circles behind it
-  const keys = Object.keys(GAMES), R = 25, D = 21, SPREAD = 26, NS = 'http://www.w3.org/2000/svg';
+  const keys = Object.keys(GAMES), R = 25, RIM = 46, RAY = 31, NS = 'http://www.w3.org/2000/svg';
   const left = total - got;
   const orbit = h('div', { class: 'hx-orbit' });
   const sheetTitle = h('h4'), sheetGrid = h('div', { class: 'hx-sgrid' });
@@ -95,34 +95,49 @@ export function renderHome(root, { GAMES, MODES, nav, num }) {
     svg.querySelectorAll('.hx-lit, defs, .hx-conn').forEach((e) => e.remove());
     orbit.querySelectorAll('.hx-sat').forEach((e) => e.remove());
     sheetGrid.textContent = ''; sheet.classList.remove('on');
-    nodes.forEach((n) => n.classList.remove('open'));
-    orbit.classList.remove('sel'); cur = -1;
+    nodes.forEach((n, k) => { n.classList.remove('open'); n.style.left = pts[k].x + '%'; n.style.top = pts[k].y + '%'; });
+    orbit.classList.remove('sel', 'focus'); cur = -1;
   };
   const pts = keys.map((_, i) => { const a = (-90 + (i * 360) / keys.length) * Math.PI / 180; return { x: +(50 + R * Math.cos(a)).toFixed(2), y: +(50 + R * Math.sin(a)).toFixed(2) }; });
   const openGame = (i) => {
     if (busy) return;
     const same = cur === i; reset(); if (same) return;
     cur = i;
-    const game = keys[i], p = pts[i], modes = modesOf(game), n = modes.length, out = -90 + (i * 360) / keys.length;
+    const game = keys[i], p = pts[i], modes = modesOf(game), n = modes.length;
     nodes[i].classList.add('open'); orbit.classList.add('sel');
-    lit(50, 50, p.x, p.y);
     const narrow = window.matchMedia('(max-width: 640px)').matches;
+    // wide screens: the chosen game moves into the centre in place of the play button, the other games shrink to the rim,
+    // and the modes fan out around it like rays
+    if (narrow) lit(50, 50, p.x, p.y);
+    else {
+      orbit.classList.add('focus');
+      nodes.forEach((nd, k) => {
+        if (k === i) { nd.style.left = '50%'; nd.style.top = '50%'; return; }
+        const a = (-90 + (k * 360) / keys.length) * Math.PI / 180;
+        nd.style.left = (50 + RIM * Math.cos(a)).toFixed(2) + '%'; nd.style.top = (50 + RIM * Math.sin(a)).toFixed(2) + '%';
+      });
+    }
     if (narrow) { sheetTitle.textContent = GAMES[game].title; sheet.classList.add('on'); setTimeout(() => sheet.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 120); }
     modes.forEach(([k, m], j) => {
-      const s = h('button', { class: 'hx-sat' + (done(game, k) ? ' done' : ''), type: 'button' }, m.gameTitle ? m.gameTitle[game] : m.title);
+      const label = m.gameTitle ? m.gameTitle[game] : m.title;
+      const s = h('button', { class: 'hx-sat' + (narrow ? '' : ' hx-ray') + (done(game, k) ? ' done' : ''), type: 'button' },
+        narrow ? label : h('span', { class: 'hx-in' }, h('i', { 'aria-hidden': 'true' }, m.gameIcon?.[game] || m.icon), label));
       let cx = 0, cy = 0;
       if (!narrow) {
-        const a = (out + (j - (n - 1) / 2) * SPREAD) * Math.PI / 180;
-        cx = +Math.min(96, Math.max(4, p.x + D * Math.cos(a))).toFixed(2); cy = +Math.min(96, Math.max(4, p.y + D * Math.sin(a))).toFixed(2);
-        s.style.left = cx + '%'; s.style.top = cy + '%'; s.style.transitionDelay = (0.4 + j * 0.05) + 's';
-        const c = el('line', { class: 'hx-conn', x1: p.x, y1: p.y, x2: cx, y2: cy }); c.style.transitionDelay = (0.4 + j * 0.05) + 's';
+        // even rays around the centre; one or two modes sit on top instead of opposite each other
+        const deg = n === 1 ? -90 : n === 2 ? -90 + (j - 0.5) * 70 : -90 + (j * 360) / n, a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+        cx = +(50 + RAY * dx).toFixed(2); cy = +(50 + RAY * dy).toFixed(2);
+        s.style.left = '50%'; s.style.top = '50%'; s.style.transitionDelay = (0.25 + j * 0.05) + 's';
+        const c = el('line', { class: 'hx-conn', x1: +(50 + 13.5 * dx).toFixed(2), y1: +(50 + 13.5 * dy).toFixed(2), x2: +(50 + (RAY - 6.8) * dx).toFixed(2), y2: +(50 + (RAY - 6.8) * dy).toFixed(2) });
+        c.style.transitionDelay = (0.45 + j * 0.05) + 's';
         setTimeout(() => c.classList.add('in'), 20);
         orbit.append(s);
+        requestAnimationFrame(() => requestAnimationFrame(() => { s.style.left = cx + '%'; s.style.top = cy + '%'; }));
       } else sheetGrid.append(s);
       setTimeout(() => s.classList.add('in'), 30);
       s.addEventListener('click', (ev) => {
         ev.stopPropagation(); if (busy) return; busy = true;
-        if (!narrow) lit(p.x, p.y, cx, cy);
+        if (!narrow) lit(50, 50, cx, cy);
         s.classList.add('go');
         setTimeout(() => { busy = false; nav(game, k, false); }, reduced() ? 0 : narrow ? 250 : 700);
       });
@@ -138,7 +153,8 @@ export function renderHome(root, { GAMES, MODES, nav, num }) {
     el('line', { class: 'hx-spoke', x1: 50, y1: 50, x2: p.x, y2: p.y });
     const b = h('button', { class: 'hx-node ' + (!rest ? 'done' : rest < modes.length ? 'part' : ''), type: 'button', 'aria-label': GAMES[game].title, onclick: (ev) => { ev.stopPropagation(); openGame(i); } },
       h('span', { class: 'hx-tick', 'aria-hidden': 'true' }, '✓'),
-      h('span', { class: 'hx-in' }, logoOf(game), h('b', {}, nameOf(game)), h('span', { class: 'hx-st' }, rest ? tr('ещё {0}', [rest]) : '✓')));
+      h('span', { class: 'hx-in' }, logoOf(game), h('b', {}, nameOf(game)), h('span', { class: 'hx-st' }, rest ? tr('ещё {0}', [rest]) : '✓'),
+        h('span', { class: 'hx-ret' }, '← ' + tr('Все игры'))));
     b.title = GAMES[game].title;
     b.style.left = p.x + '%'; b.style.top = p.y + '%';
     nodes.push(b);
@@ -147,6 +163,11 @@ export function renderHome(root, { GAMES, MODES, nav, num }) {
     h('span', { class: 'hx-in' }, h('b', {}, tr('Играть')), h('small', {}, left > 0 ? tr('осталось сегодня: {0}', [left]) : tr('сегодня всё пройдено'))));
   orbit.append(svg, playBtn, ...nodes);
   orbit.addEventListener('click', () => { if (!busy) reset(); });
+  const backBtn = h('button', { class: 'hx-chip hx-back', type: 'button', onclick: (ev) => { ev.stopPropagation(); if (!busy) reset(); } }, '← ' + tr('Все игры'));
+  orbit.append(backBtn);
+  // Esc closes the chosen game; the listener drops itself once the hub is gone
+  const onKey = (ev) => { if (!orbit.isConnected) { window.removeEventListener('keydown', onKey); return; } if (ev.key === 'Escape' && cur >= 0 && !busy && !document.querySelector('.modal-back')) reset(); };
+  window.addEventListener('keydown', onKey);
   root.append(
     h('div', { class: 'hx' },
       h('div', { class: 'hx-frame' }, orbit, sheet,
