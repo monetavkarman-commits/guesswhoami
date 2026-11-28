@@ -95,13 +95,15 @@ export function filtersFor(game) {
 }
 
 // "Угадай музыканта" pools: they narrow who can be the answer (the best-known `limit` of the matching artists),
-// any artist can still be guessed. `group` puts the option under a heading in the list.
+// any artist can still be guessed. Two lists are combined: where (region or country) and what (recent stars,
+// generation or genre); `group` puts an option under a heading. A single choice keeps its own key (c0, g_rock),
+// a combination is `<where>__<what>` (c0__g_urban), so each one has its own daily puzzle.
 const MUSIC_COUNTRIES = ['США', 'Великобритания', 'Россия', 'Украина', 'Беларусь', 'Канада', 'Швеция', 'Южная Корея', 'Италия', 'Франция', 'Германия', 'Австралия', 'Ирландия', 'Бразилия', 'Индия', 'Финляндия'];
-function musicPools() {
+export const MUSIC_MIN = 10; // a combination with fewer matching artists cannot be chosen
+export function musicSlots() {
   const recent = new Date().getFullYear() - 2;
-  const pools = {
-    all: { label: tr('Все музыканты'), test: () => true },
-    recent: { label: tr('Топ-100 за последние 3 года'), test: (p) => p.last >= recent, limit: 100 },
+  const where = {
+    all: { label: tr('Все страны'), test: () => true },
     r_na: { group: tr('Регион'), label: tr('Северная Америка'), test: (p) => p.cc === 'US' || p.cc === 'CA' },
     r_la: { group: tr('Регион'), label: tr('Латинская Америка'), test: (p) => p.region === 'AM' && p.cc !== 'US' && p.cc !== 'CA' },
     r_eu: { group: tr('Регион'), label: tr('Европа'), test: (p) => p.region === 'EU' },
@@ -110,14 +112,35 @@ function musicPools() {
     r_me: { group: tr('Регион'), label: tr('Ближний Восток и Африка'), test: (p) => p.region === 'ME' },
     r_oc: { group: tr('Регион'), label: tr('Океания'), test: (p) => p.region === 'OC' },
   };
-  MUSIC_COUNTRIES.forEach((c, i) => { pools['c' + i] = { group: tr('Страна'), label: tr(c), test: (p) => p.country === c }; });
+  MUSIC_COUNTRIES.forEach((c, i) => { where['c' + i] = { group: tr('Страна'), label: tr(c), test: (p) => p.country === c }; });
+  const what = {
+    all: { label: tr('Все жанры и годы'), test: () => true },
+    recent: { label: tr('Топ-100 за последние 3 года'), test: (p) => p.last >= recent, limit: 100 },
+  };
   // generation: year of birth, or the year a band was formed
   [[0, 1959, 'До 1960'], [1960, 1979, '1960–1979'], [1980, 1994, '1980–1994'], [1995, 9999, '1995 и позже']].forEach(([a, b, l], i) => {
-    pools['b' + i] = { group: tr('Год рождения / основания'), label: tr(l), test: (p) => p.born >= a && p.born <= b };
+    what['b' + i] = { group: tr('Год рождения / основания'), label: tr(l), test: (p) => p.born >= a && p.born <= b };
   });
   [['rock', 'Рок, метал, панк'], ['pop', 'Поп и электроника'], ['urban', 'Хип-хоп и R&B'], ['trad', 'Джаз, блюз, кантри, фолк, классика']].forEach(([k, l]) => {
-    pools['g_' + k] = { group: tr('Жанр'), label: tr(l), test: (p) => p.gfam === k };
+    what['g_' + k] = { group: tr('Жанр'), label: tr(l), test: (p) => p.gfam === k };
   });
+  return { where, what };
+}
+export const musicKey = (w, x) => (w === 'all' ? x : x === 'all' ? w : `${w}__${x}`);
+export function musicSplit(key, slots = musicSlots()) {
+  const [a, b] = key.includes('__') ? key.split('__') : slots.where[key] ? [key, 'all'] : ['all', key];
+  return slots.where[a] && slots.what[b] ? [a, b] : ['all', 'all'];
+}
+function musicPools() {
+  const { where, what } = musicSlots();
+  const pools = { all: { label: tr('Все музыканты'), test: () => true } };
+  for (const [w, A] of Object.entries(where)) {
+    for (const [x, B] of Object.entries(what)) {
+      if (w === 'all' && x === 'all') continue;
+      pools[musicKey(w, x)] = { label: w === 'all' ? B.label : x === 'all' ? A.label : `${A.label} · ${B.label}`, limit: B.limit,
+        test: w === 'all' ? B.test : x === 'all' ? A.test : (p) => A.test(p) && B.test(p) };
+    }
+  }
   return pools;
 }
 

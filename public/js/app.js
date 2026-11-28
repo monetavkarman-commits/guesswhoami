@@ -1,5 +1,5 @@
 import { tr } from './i18n.js';
-import { loadGame, ensureMates, today, h, GAMES, filtersFor, store, modal, toast, gameBadge, sectionOf } from './core.js';
+import { loadGame, ensureMates, today, h, GAMES, filtersFor, store, modal, toast, gameBadge, sectionOf, musicSlots, musicKey, musicSplit, MUSIC_MIN } from './core.js';
 import { lang, setLang } from './i18n.js';
 import * as grid from './grid.js';
 import * as whoami from './whoami.js';
@@ -156,9 +156,45 @@ function showHelp(mode) {
   modal(tr('Как играть') + ': ' + title, h('div', { class: 'stack' }, lines.map((l) => h('p', {}, l)), h('p', { class: 'muted small' }, tr('Новые загадки каждый день в 00:00. Играть можно без аккаунта.'))));
 }
 
+// music: two lists that combine (country or region × genre, generation or recent stars). In the second list an option
+// that would leave fewer than MUSIC_MIN artists with the chosen country is greyed out; choosing a country that leaves too few
+// with the chosen genre or year resets the second list
+function poolSelects(game) {
+  const slots = musicSlots();
+  const [w0, x0] = musicSplit(currentFilter(game), slots);
+  const mk = (slot, cur, aria) => {
+    const opts = []; const groups = new Map();
+    for (const [k, f] of Object.entries(slots[slot])) {
+      const o = h('option', { value: k, selected: k === cur }, f.label);
+      if (!f.group) { opts.push(o); continue; }
+      if (!groups.has(f.group)) { const g = h('optgroup', { label: f.group }); groups.set(f.group, g); opts.push(g); }
+      groups.get(f.group).append(o);
+    }
+    return h('select', { class: 'select pool-select', 'data-slot': slot, 'aria-label': aria }, opts);
+  };
+  const W = mk('where', w0, tr('Страна или регион'));
+  const X = mk('what', x0, tr('Жанр или год'));
+  let artists = null;
+  const count = (w, x) => (artists ? artists.filter((p) => slots.where[w].test(p) && slots.what[x].test(p)).length : Infinity);
+  const mark = () => {
+    for (const o of X.options) o.disabled = o.value !== 'all' && count(W.value, o.value) < MUSIC_MIN;
+  };
+  const apply = (changed) => {
+    if (count(W.value, X.value) < MUSIC_MIN) {
+      toast(tr('Слишком мало музыкантов для такого сочетания, второй фильтр сброшен'));
+      (changed === W ? X : W).value = 'all';
+    }
+    store.set(`filter:${game}`, musicKey(W.value, X.value)); endlessSeed = null; render();
+  };
+  W.onchange = () => apply(W); X.onchange = () => apply(X);
+  items.loadItems(game).then((d) => { artists = d.items; mark(); }).catch(() => {});
+  return h('span', { class: 'pool-selects' }, W, X);
+}
+
 function filterSelect(game) {
+  if (GAMES[game].pools) return poolSelects(game);
   const cur = currentFilter(game);
-  // options with a `group` go under a heading (music: region, country, generation, genre)
+  // options with a `group` go under a heading
   const opts = []; const groups = new Map();
   for (const [k, f] of Object.entries(filtersFor(game))) {
     const o = h('option', { value: k, selected: k === cur }, f.label);
@@ -166,7 +202,7 @@ function filterSelect(game) {
     if (!groups.has(f.group)) { const g = h('optgroup', { label: f.group }); groups.set(f.group, g); opts.push(g); }
     groups.get(f.group).append(o);
   }
-  const sel = h('select', { id: 'difficulty', class: 'select', 'aria-label': GAMES[game].pools ? tr('Выборка музыкантов') : tr('Сложность и эра'),
+  const sel = h('select', { id: 'difficulty', class: 'select', 'aria-label': tr('Сложность и эра'),
     onchange: (e) => { store.set(`filter:${game}`, e.target.value); endlessSeed = null; render(); } }, opts);
   return sel;
 }
