@@ -219,6 +219,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .section-tabs { flex: none; }
 .section-tabs button { white-space: nowrap; }
 @media (max-width: 760px) { .game-row { flex-direction: column; align-items: stretch; } .section-tabs { display: flex; } .section-tabs button { flex: 1; } }
+@media (max-width: 480px) { .section-tabs button { padding: 6px 4px; font-size: 13px; min-width: 0; } }
 .game-row .tabs { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
 .game-row .tabs::-webkit-scrollbar { display: none; }
 .game-row .tab { white-space: nowrap; flex: 1 0 auto; }

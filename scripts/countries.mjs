@@ -138,6 +138,8 @@ export const COUNTRIES = {
   'Oman': ['OM', 'Оман', 'ME'],
   'Bahrain': ['BH', 'Бахрейн', 'ME'],
   'Jersey': ['JE', 'Джерси', 'EU'],
+  'Czechoslovakia': ['CS', 'Чехословакия', 'EU'],
+  'San Marino': ['SM', 'Сан-Марино', 'EU'],
 };
 
 export const REGIONS = {

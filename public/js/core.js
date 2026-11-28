@@ -55,8 +55,10 @@ export const GAMES = {
     posLabels: Object.fromEntries(['Мультфильм', 'Ужасы', 'Фантастика', 'Фэнтези', 'Вестерн', 'Военный', 'Мюзикл', 'Криминал', 'Триллер', 'Боевик', 'Приключения', 'Мелодрама', 'Комедия', 'Драма'].map((g, i) => [i + 1, tr(g)])),
     teamLabel: tr('Фильм'), ev3: tr('50+ фильмов'), ev1: tr('Меньше 25 фильмов'), evHi: 50, evLo: 24, topMin: null, minTeam: [4, 3], eras: {},
   },
+  // music (Wikidata): its own section after cinema, only the item-style "Угадай музыканта" for now
+  music: { title: tr('Музыканты'), tab: '🎵 ' + tr('Музыканты'), short: '🎵 ' + tr('Музыка'), section: 'music', itemsOnly: true, eras: {} },
 };
-// section of a game: esports, sports or cinema
+// section of a game: esports, sports, cinema or music
 export const sectionOf = (g) => g.section || (g.sport ? 'sport' : 'esport');
 
 // small badge for the esports games (own monogram in the game's colour; sports use an emoji instead)
