@@ -708,3 +708,7 @@ select option, select optgroup { background-color: var(--panel); color: var(--te
 .hx-sat.hx-ray.in { opacity: 1; }
 @media (max-width: 640px) { .hx-back { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hx-orbit .hx-node, .hx-play, .hx-sat.hx-ray { transition-duration: .01s !important; } }
+/* music: two pool lists side by side (country or region × genre or year) */
+.pool-selects { display: flex; gap: 6px; flex-wrap: wrap; }
+.pool-selects .select { max-width: 210px; }
+@media (max-width: 480px) { .pool-selects { width: 100%; } .pool-selects .select { flex: 1 1 0; min-width: 0; max-width: none; } }
