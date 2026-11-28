@@ -45,7 +45,7 @@ applyTheme(theme);
 themeBtn.addEventListener('click', () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; store.set('theme', theme); applyTheme(theme); });
 
 if (lang === 'en') {
-  document.getElementById('license-note').innerHTML = 'Player data from <a href="https://liquipedia.net/" target="_blank" rel="noopener">Liquipedia</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Athletes and actors from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Player and actor photos, film posters and logos and club logos come from Wikimedia Commons (authors and licences are on each file page; for actors and films <a href="credits-actors.html">on a separate page</a>), some esports team logos from <a href="https://logos.fandom.com/" target="_blank" rel="noopener">Logopedia</a>; logos remain trademarks of the clubs. Dota 2 hero and item icons belong to Valve, League of Legends champion and item icons to Riot Games, loaded from their servers. Not affiliated with Liquipedia, Valve, Riot Games, leagues or tournament organisers.';
+  document.getElementById('license-note').innerHTML = 'Player data from <a href="https://liquipedia.net/" target="_blank" rel="noopener">Liquipedia</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Athletes, actors and musicians from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Player, actor and musician photos, film posters and logos and club logos come from Wikimedia Commons (authors and licences are on each file page; for actors and films <a href="credits-actors.html">on a separate page</a>), some esports team logos from <a href="https://logos.fandom.com/" target="_blank" rel="noopener">Logopedia</a>; logos remain trademarks of the clubs. Dota 2 hero and item icons belong to Valve, League of Legends champion and item icons to Riot Games, loaded from their servers. Not affiliated with Liquipedia, Valve, Riot Games, leagues or tournament organisers.';
   document.title = 'WhoAmIGuess — guess the player';
 }
 
@@ -57,7 +57,7 @@ const MODES = {
   grid: { title: tr('Сетка'), icon: '▦', mod: grid },
   whoami: { title: tr('Кто я?'), icon: '👤', mod: whoami },
   chain: { title: tr('Цепочка'), icon: '⛓', mod: chain, needsMates: true },
-  items: { title: tr('Предметы'), icon: '◆', mod: items, set: 'items', gameTitle: { cs: tr('Оружие'), dota: tr('Герои'), lol: tr('Чемпионы'), deadlock: tr('Герои'), tennis: tr('Теннисисты'), hockey: tr('Хоккеисты'), mma: tr('Бойцы'), boxing: tr('Боксёры'), actors: tr('Угадай кто я?') }, gameIcon: { actors: '👤' } },
+  items: { title: tr('Предметы'), icon: '◆', mod: items, set: 'items', gameTitle: { cs: tr('Оружие'), dota: tr('Герои'), lol: tr('Чемпионы'), deadlock: tr('Герои'), tennis: tr('Теннисисты'), hockey: tr('Хоккеисты'), mma: tr('Бойцы'), boxing: tr('Боксёры'), actors: tr('Угадай кто я?'), music: tr('Угадай музыканта') }, gameIcon: { actors: '👤', music: '🎤' } },
   team: { title: tr('Команда'), icon: '🏷', mod: team, noFilter: true, gameTitle: Object.fromEntries(['cs', 'dota', 'valorant', 'lol', 'football', 'basket'].map((g) => [g, tr('Угадай команду')])) },
   lineup: { title: tr('Состав'), icon: '👥', mod: lineup, needsMates: true, noFilter: true, gameTitle: Object.fromEntries(['cs', 'dota', 'valorant', 'lol', 'football', 'basket'].map((g) => [g, tr('Угадай состав')])) },
   maps: { title: tr('Карты'), icon: '⌖', mod: items, set: 'maps', gameTitle: { cs: tr('Карты') } },
@@ -175,11 +175,11 @@ async function render() {
     renderHome(root, { GAMES, MODES, nav, num: today().num });
     return;
   }
-  // three sections, esports, sports and cinema; only the games of the current section are listed
+  // four sections, esports, sports, cinema and music; only the games of the current section are listed
   const section = sectionOf(GAMES[game]);
   store.set(`lastGame:${section}`, game);
   sectionTabs.innerHTML = '';
-  for (const [sec, label] of [['esport', tr('🎮 Киберспорт')], ['sport', tr('🏟 Спорт')], ['movie', tr('🎬 Кино')]]) {
+  for (const [sec, label] of [['esport', tr('🎮 Киберспорт')], ['sport', tr('🏟 Спорт')], ['movie', tr('🎬 Кино')], ['music', tr('🎵 Музыка')]]) {
     const first = Object.keys(GAMES).find((k) => sectionOf(GAMES[k]) === sec);
     const target = store.get(`lastGame:${sec}`, first);
     sectionTabs.append(h('button', { class: sec === section ? 'active' : '', onclick: () => sec !== section && nav(GAMES[target] ? target : first, mode, endless) }, label));
